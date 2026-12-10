@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f766e">
+<title>Medical CBT Simulator</title>
+<style>
+:root{--bg:#f4f7f8;--panel:#fff;--text:#172b35;--muted:#647782;--line:#dce5e8;--primary:#0f766e;--primary2:#115e59;--soft:#e6f4f2;--green:#15803d;--red:#b91c1c;--shadow:0 8px 28px #18343d12}
+[data-theme="dark"]{--bg:#10191d;--panel:#19262c;--text:#e8f0f2;--muted:#a5b5bb;--line:#34464e;--primary:#2dd4bf;--primary2:#5eead4;--soft:#183b3a;--green:#4ade80;--red:#f87171;--shadow:0 8px 28px #0004}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.header-inner{max-width:1100px;margin:auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}.logo{width:36px;height:36px;border-radius:11px;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:900}
+button,.button{border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:650;cursor:pointer;background:var(--primary);color:#fff;transition:filter .15s}
+button:hover,.button:hover{filter:brightness(1.08)}button:disabled{opacity:.45;cursor:not-allowed}
+button.secondary{background:var(--soft);color:var(--primary2);border:1px solid var(--line)}button.danger{background:#b91c1c}
+main{max-width:1100px;margin:28px auto;padding:0 20px 50px}.hidden{display:none!important}
+h1{font-size:clamp(25px,4vw,34px);line-height:1.2;margin:0 0 8px}h2{font-size:21px;margin:0 0 12px}p{margin:5px 0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:22px 0}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.stat{font-size:30px;font-weight:800;margin-top:5px}.stat-label{font-size:13px;color:var(--muted);font-weight:650}
+.upload-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px}.file-label{display:inline-flex;align-items:center;gap:8px;background:var(--soft);color:var(--primary2);border:1px dashed var(--primary);padding:12px 16px;border-radius:10px;font-weight:700;cursor:pointer}
+input[type=file]{position:absolute;left:-9999px}.notice{margin-top:14px;padding:12px 14px;background:var(--soft);border-radius:10px;color:var(--text);font-size:14px}
+.error{background:#fee2e2;color:#7f1d1d;padding:12px;border-radius:10px;margin-top:12px}.success{color:var(--green);font-weight:700}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.muted{color:var(--muted)}.small{font-size:13px}
+.exam-top{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:16px}.timer{font-size:30px;font-weight:850;color:var(--red);font-variant-numeric:tabular-nums}.timer-track{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:10px 0 20px}.timer-fill{height:100%;width:100%;background:var(--primary);transition:width .1s linear}
+.exam-meta{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:14px}.question{font-size:21px;font-weight:700;line-height:1.45;margin:20px 0}
+.option{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--panel);color:var(--text);border:1px solid var(--line);padding:15px;margin:10px 0;border-radius:12px;font-weight:500}
+.option .letter{flex:0 0 28px;height:28px;border-radius:8px;background:var(--soft);color:var(--primary2);display:grid;place-items:center;font-weight:800}
+.option.selected{border:2px solid var(--primary);background:var(--soft)}
+.exam-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:22px}
+.result-score{font-size:48px;font-weight:900;color:var(--primary)}.result-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.result-grid .card{padding:14px}.review-item{border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0;background:var(--panel)}
+.review-option{padding:8px 10px;border-radius:8px;margin:5px 0;background:var(--bg)}.correct{border:1px solid var(--green);color:var(--green)}.incorrect{border:1px solid var(--red);color:var(--red)}
+.history-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.result-grid{grid-template-columns:repeat(2,1fr)}main{padding:0 14px 35px;margin-top:20px}.card,.panel{padding:16px}.question{font-size:19px}.header-inner{padding:11px 14px}.brand{font-size:16px}}
+</style>
+</head>
+<body>
+<header><div class="header-inner"><div class="brand"><div class="logo">M</div>Medical CBT Simulator</div><button class="secondary" id="themeBtn" type="button">☾ Dark mode</button></div></header>
+<main>
+<section id="dashboard">
+<h1>Practice like a real exam.</h1><p>Upload your own medical MCQs, then take a randomized timed test.</p>
+<div class="grid">
+<div class="card"><div class="stat-label">IMPORTED QUESTIONS</div><div class="stat" id="totalCount">0</div></div>
+<div class="card"><div class="stat-label">AVAILABLE TO PRACTISE</div><div class="stat" id="availableCount">0</div></div>
+<div class="card"><div class="stat-label">PREVIOUS TESTS</div><div class="stat" id="historyCount">0</div></div>
+</div>
+<div class="panel">
+<h2>1. Upload your MCQ file</h2><p>Supported formats: Word (.docx) and JSON (.json). The first option in each Word question is treated as the correct answer.</p>
+<div class="upload-row">
+<label class="file-label" for="fileInput">＋ Choose MCQ file</label><input id="fileInput" type="file" accept=".docx,.json,application/json,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+<span id="fileName" class="muted small">No file selected</span>
+</div><div id="importMessage" aria-live="polite"></div>
+<div class="notice"><b>DOCX formatting tip:</b> Put each question in its own paragraph, then put each answer option on a separate paragraph, labelled A), B), C), D), etc. Start a new question with its question text. The first option is stored as correct before options are shuffled.</div>
+<div class="actions"><button id="startBtn" disabled>Start 15-second CBT</button><button class="secondary" id="clearBtn">Clear uploaded questions</button></div>
+</div>
+<div class="panel" style="margin-top:18px"><h2>2. Previous results</h2><div id="historyList" class="muted">No tests completed yet.</div></div>
+</section>
+<section id="exam" class="hidden">
+<div class="exam-top"><div><div class="muted small" id="questionPosition">QUESTION 1 OF 1</div><div class="exam-meta"><span id="attempted">Attempted: 0</span><span id="remaining">Remaining: 0</span></div></div><div class="timer" id="timer">00:15</div></div>
+<div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+<div class="panel"><div class="muted small">SELECT ONE ANSWER</div><div class="question" id="questionText"></div><div id="options"></div>
+<div class="exam-footer"><span class="muted small" id="answeredLabel">Choose an option to continue.</span><button class="danger" id="finishBtn">Finish exam</button></div></div>
+</section>
+<section id="results" class="hidden">
+<h1>Exam results</h1><p id="resultSubtitle">Your performance summary</p>
+<div class="result-score" id="scorePercent">0%</div>
+<div class="result-grid">
+<div class="card"><div class="stat-label">CORRECT</div><div class="stat" id="correctCount">0</div></div>
+<div class="card"><div class="stat-label">INCORRECT</div><div class="stat" id="incorrectCount">0</div></div>
+<div class="card"><div class="stat-label">UNANSWERED</div><div class="stat" id="unansweredCount">0</div></div>
+<div class="card"><div class="stat-label">TOTAL</div><div class="stat" id="resultTotal">0</div></div>
+</div><div class="panel"><b id="timeTaken">Time taken: —</b><div class="actions"><button id="againBtn">New test</button><button class="secondary" id="homeBtn">Dashboard</button></div></div>
+<div style="margin-top:24px"><h2>Answer review</h2><div id="reviewList"></div></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+<script>
+const DB_NAME='medical-cbt-db', STORE='questions', DB_VERSION=1;
+let db, bank=[], examQuestions=[], current=0, interval=null, deadline=0, examStarted=0, answers=[], finished=false;
+const $=id=>document.getElementById(id);
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>req.result.createObjectStore(STORE,{keyPath:'id'});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+function dbSave(qs){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite'),s=tx.objectStore(STORE);s.clear();qs.forEach(q=>s.put(q));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+function dbLoad(){return new Promise((resolve,reject)=>{const r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error)})}
+function dbClear(){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).clear();tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function normalizeQuestion(q,i){
+ const statement=String(q.question??q.statement??q.text??'').trim();
+ let raw=q.options??q.choices??[];
+ if(!Array.isArray(raw)&&raw&&typeof raw==='object')raw=Object.entries(raw).sort().map(([k,v])=>String(v));
+ if(typeof raw==='string')raw=raw.split(/\n/).map(x=>x.trim()).filter(Boolean);
+ const opts=raw.map(x=>typeof x==='string'?x.trim():String(x.text??x.option??'').trim()).filter(Boolean);
+ if(!statement||opts.length<2)throw new Error('Question '+(i+1)+': missing question text or fewer than two options.');
+ let correctIndex=Number.isInteger(q.correctIndex)?q.correctIndex:(Number.isInteger(q.answerIndex)?q.answerIndex:0);
+ if(typeof q.correctAnswer==='string'){const found=opts.findIndex(x=>x===q.correctAnswer);if(found>=0)correctIndex=found;}
+ if(typeof q.answer==='string'){const letter=q.answer.trim().match(/^([A-E])$/i);if(letter)correctIndex=letter[1].toUpperCase().charCodeAt(0)-65;else {const found=opts.findIndex(x=>x===q.answer);if(found>=0)correctIndex=found;}}
+ if(correctIndex<0||correctIndex>=opts.length)correctIndex=0;
+ return {id:'q_'+i+'_'+Math.random().toString(36).slice(2),question:statement,options:opts,correct:opts[correctIndex]};
+}
+function parseDocxText(text){
+ const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean), out=[];let cur=null;
+ const optRe=/^(?:\(?([A-E])\)?[\s.:)\-]+|([1-5])[\s.)\-]+)(.+)$/i;
+ for(const line of lines){
+  const m=line.match(optRe);
+  if(m&&cur){cur.options.push(m[3].trim());continue;}
+  if(cur&&cur.options.length>=2){out.push(cur);cur=null;}
+  if(!cur)cur={question:line,options:[]};else cur.question+=' '+line;
+ }
+ if(cur)out.push(cur);
+ return out.filter(q=>q.question&&q.options.length>=2).map((q,i)=>normalizeQuestion(q,i));
+}
+function parseDocxHtml(html){
+ const doc=new DOMParser().parseFromString(html,'text/html');
+ const blocks=[...doc.body.querySelectorAll('p,li')].map(x=>x.textContent.trim()).filter(Boolean);
+ return parseDocxText(blocks.join('\n'));
+}
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+async function importFile(file){
+ $('importMessage').innerHTML='';$('fileName').textContent=file.name;
+ try{
+  let imported=[];
+  if(file.name.toLowerCase().endsWith('.json')){
+   const data=JSON.parse(await file.text());const arr=Array.isArray(data)?data:(data.questions||data.mcqs||[]);
+   if(!Array.isArray(arr)||!arr.length)throw new Error('JSON must contain an array of questions, or a questions/mcqs array.');
+   const errors=[];arr.forEach((q,i)=>{try{imported.push(normalizeQuestion(q,i))}catch(e){errors.push(e.message)}});
+   if(errors.length)throw new Error(errors.slice(0,5).join(' ')+(errors.length>5?' And '+(errors.length-5)+' more errors.':''));
+  }else{
+   if(!window.mammoth)throw new Error('DOCX parser did not load. Check your internet connection and reload this page.');
+   const ab=await file.arrayBuffer();const result=await mammoth.convertToHtml({arrayBuffer:ab});imported=parseDocxHtml(result.value);
+   if(!imported.length)throw new Error('No questions could be parsed. Use one question per paragraph and each option on its own paragraph, labelled A), B), C), D).');
+  }
+  if(!imported.length)throw new Error('No valid questions found.');
+  bank=imported;await dbSave(bank);refreshDashboard();
+  $('importMessage').innerHTML='<div class="notice success">Successfully imported '+bank.length+' questions from '+escapeHTML(file.name)+'.</div>';
+ }catch(e){$('importMessage').innerHTML='<div class="error"><b>Import failed:</b> '+escapeHTML(e.message)+'</div>'}
+}
+function refreshDashboard(){
+ $('totalCount').textContent=bank.length;$('availableCount').textContent=bank.length;$('startBtn').disabled=!bank.length;
+ const hist=JSON.parse(localStorage.getItem('cbtHistory')||'[]');$('historyCount').textContent=hist.length;
+ $('historyList').innerHTML=hist.length?hist.slice(0,5).map(h=>'<div class="history-row"><span>'+escapeHTML(h.date)+'</span><b>'+h.score+'% ('+h.correct+'/'+h.total+')</b></div>').join(''):'No tests completed yet.';
+}
+function show(id){['dashboard','exam','results'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+function startExam(){
+ if(!bank.length)return;examQuestions=shuffle(bank).map(q=>({...q,options:shuffle(q.options)}));answers=Array(examQuestions.length).fill(null);current=0;finished=false;examStarted=Date.now();show('exam');renderQuestion();
+}
+function renderQuestion(){
+ if(finished)return;if(current>=examQuestions.length){finishExam();return}
+ const q=examQuestions[current];$('questionPosition').textContent='QUESTION '+(current+1)+' OF '+examQuestions.length;
+ $('questionText').textContent=q.question;$('options').innerHTML='';
+ q.options.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.className='option';b.innerHTML='<span class="letter">'+String.fromCharCode(65+i)+'</span><span>'+escapeHTML(o)+'</span>';b.addEventListener('click',()=>selectAnswer(o));$('options').appendChild(b)});
+ $('attempted').textContent='Attempted: '+answers.filter(x=>x!==null).length;$('remaining').textContent='Remaining: '+(examQuestions.length-current);
+ $('answeredLabel').textContent='Select an answer to move on. Timeout moves on automatically.';
+ deadline=Date.now()+15000;clearInterval(interval);tick();interval=setInterval(tick,100);
+}
+function tick(){
+ const left=Math.max(0,deadline-Date.now()),seconds=Math.ceil(left/1000);
+ $('timer').textContent='00:'+String(seconds).padStart(2,'0');$('timerFill').style.width=(left/15000*100)+'%';
+ if(left<=0){clearInterval(interval);advance()}
+}
+function selectAnswer(value){if(finished||answers[current]!==null)return;answers[current]=value;advance()}
+function advance(){if(finished)return;clearInterval(interval);current++;if(current>=examQuestions.length)finishExam();else renderQuestion()}
+function finishExam(){
+ if(finished)return;finished=true;clearInterval(interval);
+ const total=examQuestions.length,correct=examQuestions.filter((q,i)=>answers[i]===q.correct).length,incorrect=answers.filter((a,i)=>a!==null&&a!==examQuestions[i].correct).length,unanswered=total-correct-incorrect,elapsed=Math.round((Date.now()-examStarted)/1000),pct=Math.round(correct/total*100);
+ $('scorePercent').textContent=pct+'%';$('correctCount').textContent=correct;$('incorrectCount').textContent=incorrect;$('unansweredCount').textContent=unanswered;$('resultTotal').textContent=total;
+ $('resultSubtitle').textContent='You completed your medical CBT practice test.';$('timeTaken').textContent='Time taken: '+Math.floor(elapsed/60)+' min '+(elapsed%60)+' sec';
+ const hist=JSON.parse(localStorage.getItem('cbtHistory')||'[]');hist.unshift({date:new Date().toLocaleString(),score:pct,correct,total});localStorage.setItem('cbtHistory',JSON.stringify(hist.slice(0,20)));
+ $('reviewList').innerHTML=examQuestions.map((q,i)=>{
+  const selected=answers[i];return '<div class="review-item"><b>Q'+(i+1)+'. '+escapeHTML(q.question)+'</b>'+q.options.map(o=>'<div class="review-option '+(o===q.correct?'correct':'')+(o===selected&&selected!==q.correct?' incorrect':'')+'">'+escapeHTML(o)+(o===q.correct?' — Correct answer':'')+(o===selected?' — Your answer':'')+'</div>').join('')+(selected===null?'<p class="muted small">Not answered</p>':'')+'</div>'
+ }).join('');
+ refreshDashboard();show('results');window.scrollTo(0,0);
+}
+$('fileInput').addEventListener('change',e=>{const f=e.target.files[0];if(f)importFile(f);e.target.value=''});
+$('startBtn').addEventListener('click',startExam);
+$('clearBtn').addEventListener('click',async()=>{if(confirm('Delete all imported questions from this browser?')){await dbClear();bank=[];refreshDashboard();$('importMessage').textContent='Uploaded questions cleared.'}});
+$('finishBtn').addEventListener('click',()=>{if(confirm('Finish this exam now? Unanswered questions will be marked unanswered.'))finishExam()});
+$('againBtn').addEventListener('click',startExam);$('homeBtn').addEventListener('click',()=>{show('dashboard');window.scrollTo(0,0)});
+$('themeBtn').addEventListener('click',()=>{const dark=document.documentElement.dataset.theme!=='dark';document.documentElement.dataset.theme=dark?'dark':'light';$('themeBtn').textContent=dark?'☀ Light mode':'☾ Dark mode';localStorage.setItem('cbtTheme',dark?'dark':'light')});
+(async()=>{try{db=await openDB();bank=await dbLoad();const theme=localStorage.getItem('cbtTheme')||'light';document.documentElement.dataset.theme=theme;$('themeBtn').textContent=theme==='dark'?'☀ Light mode':'☾ Dark mode';refreshDashboard()}catch(e){$('importMessage').innerHTML='<div class="error">Browser storage could not be initialized. Please use a modern browser with IndexedDB enabled.</div>'}})();
+</script>
+</body></html>
